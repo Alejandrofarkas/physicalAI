@@ -7,7 +7,7 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .ruff_cache/
-# Dataset images are never committed (see docs/dataset.md)
+# Dataset images are never committed (only the 60 reduced photos in web/replay/ are, with attribution)
 data/*
 !data/.gitkeep
 !data/README.md

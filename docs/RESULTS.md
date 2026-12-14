@@ -1,53 +1,57 @@
-# Threshold sweep: accuracy vs cost
+# Barrido de umbrales: acierto frente a coste
 
-![Accuracy vs cost per decision](pareto.png)
+![Acierto frente a coste por decisión](pareto.png)
 
-Reproduce: `python -m eval.sweep --out docs/pareto.png` (fixed seed 7, 2000 bootstrap resamples,
-no API calls). It reads the recorded decisions of two independent runs of each model.
+Para reproducirlo: `python -m eval.sweep --out docs/pareto.png` (semilla 7, 2.000 remuestreos
+bootstrap, sin llamadas a la API). Lee las decisiones grabadas de dos ejecuciones independientes de
+cada modelo.
 
-## Setup
+## Planteamiento
 
-- Task: classify a photo as normal or defective (VisA dataset, 4 item types).
-- Cheap agent: Claude Haiku 5.5. Strong verifier: Claude Sonnet 5.5. Same prompt (v2), images
-  downscaled to 1,000 px, thinking off.
-- Router: if the cheap agent's `p_defective` is below `lo` accept "normal"; at or above `hi` accept
-  "defective"; in between, escalate to the verifier.
-- 54 threshold pairs (`lo` x `hi`). Thresholds are **chosen on 96 calibration images** and reported
-  on **600 held-out images** (300 normal, 300 defective). Intervals are 95% bootstrap over images.
+- Tarea: clasificar una foto como normal o defectuosa (dataset VisA, 4 tipos de objeto).
+- Agente barato: Claude Haiku 5.5. Verificador potente: Claude Sonnet 5.5. Mismo prompt (v2),
+  imágenes reducidas a 1.000 px y razonamiento desactivado.
+- Router: si la probabilidad de defecto (`p_defective`) del agente barato es menor que `lo`, acepta
+  «normal»; si es igual o mayor que `hi`, acepta «defectuosa»; entre ambos, escala al verificador.
+- 54 pares de umbrales (`lo` x `hi`). Los umbrales se **eligen con 96 imágenes de calibración** y se
+  miden en **600 imágenes de evaluación** (300 normales y 300 defectuosas) que no se han usado para
+  elegir nada. Los intervalos son bootstrap del 95 % sobre las imágenes.
 
-## Results
+## Resultados
 
-| Strategy | Accuracy | Cost per 1,000 decisions | Escalated |
+| Estrategia | Acierto | Coste por 1.000 decisiones | Escaladas |
 |---|---|---|---|
-| Haiku alone | 78.8% [75.6, 81.9] | $0.14 | 0% |
-| **Router, lo=0.2 / hi=0.5 (chosen on calibration)** | **86.0% [83.4, 88.6]** | **$0.99** | **30%** |
-| Router, lo=0.15 / hi=0.5 | 86.8% [84.1, 89.3] | $1.29 | 41% |
-| Sonnet alone | 86.6% [83.8, 89.3] | $2.87 | 100% |
+| Haiku solo | 78,8 % [75,6 - 81,9] | 0,14 USD | 0 % |
+| **Router, lo = 0,2 / hi = 0,5 (elegido en calibración)** | **86,0 % [83,4 - 88,6]** | **0,99 USD** | **30 %** |
+| Router, lo = 0,15 / hi = 0,5 | 86,8 % [84,1 - 89,3] | 1,29 USD | 41 % |
+| Sonnet solo | 86,6 % [83,8 - 89,3] | 2,87 USD | 100 % |
 
-- The chosen router **costs 35% of Sonnet alone** and its accuracy is statistically
-  indistinguishable from it: -0.6 points, paired 95% interval [-2.0, +0.8].
-- It is **+7.2 points better than Haiku alone** (interval [+5.2, +9.5]) for about 7x the cost of
-  Haiku, which is still 3x cheaper than Sonnet.
-- It beats a random mix: escalating a random 30% of pieces would give about 81%; routing gives 86%
-  (+4.9 points).
+- El router elegido **cuesta el 35 % de Sonnet solo** y su acierto no se distingue
+  estadísticamente del de Sonnet: -0,6 puntos, con un intervalo pareado del 95 % de -2,0 a +0,8.
+- Mejora a Haiku solo en **+7,2 puntos** (intervalo de +5,2 a +9,5) por unas 7 veces el coste de
+  Haiku, que sigue siendo 3 veces menos que Sonnet.
+- Supera a una mezcla al azar: escalar al azar un 30 % de las piezas daría un 81 % de acierto, y el
+  router llega al 86 % (+4,9 puntos).
 
-## Recommendation
+## Recomendación
 
-Use **lo = 0.2, hi = 0.5**. The cheap agent's probability is a good ranking signal (AUC 0.89), but
-it is overconfident in the "normal" direction: it often misses defects with `p` around 0.2. A low
-`lo` therefore sends anything with even a mild suspicion to the verifier, while `hi = 0.5` lets the
-cheap agent keep the clear-cut defects. If a missed defect is expensive, lower `lo` to 0.15: it escalates
-11 points more of the pieces (41% vs 30%) for about $0.30 more per 1,000 decisions; the measured
-accuracy difference is within the noise.
+Usar **lo = 0,2 y hi = 0,5**. La probabilidad del agente barato ordena bien las piezas (AUC de
+0,89), pero es demasiado optimista hacia «normal»: se le escapan defectos con `p` en torno a 0,2.
+Con un `lo` bajo, cualquier sospecha por pequeña que sea va al verificador, y con `hi = 0,5` el
+agente barato conserva los defectos evidentes. Si dejar pasar un defecto es muy caro, se puede bajar
+`lo` a 0,15: escala 11 puntos más de las piezas (41 % frente a 30 %) por unos 0,30 USD más por cada
+1.000 decisiones, y la diferencia de acierto medida está dentro del ruido.
 
-## Caveats
+## Cautelas
 
-- 600 evaluation images and 4 item types: intervals are about +-2.7 points, so differences below
-  3 points between policies are not established. Many threshold pairs give identical results because
-  few probabilities fall between 0.5 and 0.6.
-- Thresholds were picked on only 96 calibration images; the choice is not stable to small changes.
-- Run-to-run noise is small in aggregate (accuracy moved 0.2 points between two runs) but
-  individual labels flip (3.8% for Haiku, 1.5% for Sonnet between runs).
-- The best absolute accuracy seen is Sonnet alone with prompt v1 (88.7%). The router keeps the
-  prompt-v2 numbers; combining the prompts is untested.
-- Costs are API list prices in USD at the time of the experiment, tokens measured per call.
+- Con 600 imágenes de evaluación y 4 tipos de objeto, los intervalos son de unos ±2,7 puntos: las
+  diferencias menores de 3 puntos entre políticas no están demostradas. Muchos pares de umbrales dan
+  resultados idénticos, porque hay pocas probabilidades entre 0,5 y 0,6.
+- Los umbrales se eligieron con solo 96 imágenes de calibración y la elección no es estable ante
+  cambios pequeños.
+- El ruido entre ejecuciones es pequeño en agregado (el acierto se movió 0,2 puntos entre dos
+  ejecuciones), pero las etiquetas sueltas cambian: un 3,8 % en Haiku y un 1,5 % en Sonnet.
+- El mejor acierto absoluto medido es Sonnet solo con el prompt v1 (88,7 %). El router usa los
+  resultados del prompt v2; combinar ambos prompts no se ha probado.
+- Los costes son precios de lista de la API en USD en el momento del experimento, con los tokens
+  medidos en cada llamada.

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inspección visual multiagente</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <div>
+        <h1>Inspección visual multiagente</h1>
+        <p class="sub">Un modelo barato mira todas las piezas. Un modelo potente solo revisa las dudosas.</p>
+      </div>
+      <div class="top-right">
+        <span id="modeChip" class="chip">&nbsp;</span>
+        <span id="counter" class="muted mono"></span>
+        <div class="btns">
+          <button id="btnPlay" type="button" aria-label="Pausar o reanudar">⏸ Pausa</button>
+          <button id="btnNext" type="button">Siguiente ▶</button>
+        </div>
+      </div>
+    </header>
+
+    <section id="belt" class="belt" aria-label="Cinta de piezas"></section>
+
+    <section class="card flow" id="flow" aria-live="polite"></section>
+
+    <section class="bottom">
+      <div class="col">
+        <div class="card controls">
+          <h2>Umbrales del router</h2>
+          <label class="slider-row"><span>Umbral bajo <b>lo</b>: por debajo, se acepta «normal»</span><b id="loVal" class="mono"></b>
+            <input id="lo" type="range" min="0" max="1" step="0.01" aria-label="Umbral bajo lo"></label>
+          <label class="slider-row"><span>Umbral alto <b>hi</b>: desde aquí, se acepta «defectuosa»</span><b id="hiVal" class="mono"></b>
+            <input id="hi" type="range" min="0" max="1" step="0.01" aria-label="Umbral alto hi"></label>
+          <p class="muted small">Entre los dos umbrales, la pieza se escala al verificador. Los resultados de la derecha se recalculan al instante con las 600 piezas de evaluación.</p>
+        </div>
+        <div id="batch"></div>
+      </div>
+      <div class="col">
+        <div class="cards3" id="cards3"></div>
+        <div class="card"><h2>Acierto frente a coste</h2><div id="pareto"></div></div>
+      </div>
+    </section>
+
+    <footer class="muted small">
+      Fotos: dataset <a href="https://github.com/amazon-science/spot-diff">VisA</a> (Amazon), licencia
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; reducidas y seleccionadas por este proyecto
+      (<a href="replay/ATRIBUCION.md">atribución</a>). Los autores no avalan este proyecto.
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
