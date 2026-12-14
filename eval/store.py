@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS decisions (
     cost_usd REAL NOT NULL,
     stop_reason TEXT,
     error TEXT,
+    p_defective REAL,
     PRIMARY KEY (run_id, image)
 )
 """
@@ -45,9 +46,9 @@ def spent_usd(conn: sqlite3.Connection, run_id: str) -> float:
 
 def save(conn: sqlite3.Connection, run_id: str, model: str, row: dict, d) -> None:
     conn.execute(
-        "INSERT OR REPLACE INTO decisions VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        "INSERT OR REPLACE INTO decisions VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (run_id, model, row["object"], row["split"], row["image"], row["label"],
          d.label, d.confidence, d.tokens_in, d.tokens_out, d.latency_s, d.cost_usd,
-         d.stop_reason, d.error),
+         d.stop_reason, d.error, d.p_defective),
     )
     conn.commit()

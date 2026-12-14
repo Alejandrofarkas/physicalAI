@@ -59,3 +59,13 @@ def test_run_logs_resumes_and_respects_budget(tmp_path, monkeypatch):
     res2 = baseline.run(agent, rows, conn2, "r2", budget_usd=0.0, workers=1)
     assert res2["done"] == 0 and res2["budget_hit"]
     assert isinstance(conn2, sqlite3.Connection)
+
+
+def test_parse_reply_v2():
+    from agents.vision import parse_reply_v2
+
+    assert parse_reply_v2('{"p_defective": 85}') == ("defective", 0.85, 0.85)
+    label, conf, p = parse_reply_v2('{"p_defective": 20}')
+    assert label == "normal" and abs(conf - 0.8) < 1e-9 and p == 0.2
+    assert parse_reply_v2("nothing") == (None, None, None)
+    assert parse_reply_v2('{"p_defective": 250}')[2] == 1.0

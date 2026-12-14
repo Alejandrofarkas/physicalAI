@@ -63,3 +63,22 @@ if __name__ == "__main__":
     db = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("eval/results/baseline.sqlite")
     split = sys.argv[2] if len(sys.argv) > 2 else None
     print(render(summarise(sqlite3.connect(db), split)))
+
+
+def auc(conn: sqlite3.Connection, split: str | None = None) -> dict[str, float]:
+    """Rank AUC of p_defective separating defective from normal images, per run."""
+    q = "SELECT run_id, label_true, p_defective FROM decisions WHERE p_defective IS NOT NULL"
+    args: tuple = ()
+    if split:
+        q += " AND split=?"
+        args = (split,)
+    by_run: dict[str, tuple[list[float], list[float]]] = {}
+    for run_id, truth, p in conn.execute(q, args):
+        pos, neg = by_run.setdefault(run_id, ([], []))
+        (pos if truth == "anomaly" else neg).append(p)
+    result = {}
+    for run_id, (pos, neg) in by_run.items():
+        if pos and neg:
+            wins = sum((a > b) + 0.5 * (a == b) for a in pos for b in neg)
+            result[run_id] = wins / (len(pos) * len(neg))
+    return result

@@ -57,7 +57,8 @@ def main() -> None:
     parser.add_argument("--split", choices=["calibration", "evaluation", "all"], default="all")
     parser.add_argument("--limit", type=int, default=0, help="first N rows only (smoke test)")
     parser.add_argument("--workers", type=int, default=4)
-    parser.add_argument("--db", type=Path, default=DB)
+    parser.add_argument("--prompt", choices=["v1", "v2"], default="v1")
+    parser.add_argument("--db", type=Path, default=None)
     args = parser.parse_args()
 
     load_dotenv()
@@ -68,11 +69,12 @@ def main() -> None:
 
     import anthropic
 
-    agent = VisionAgent(anthropic.Anthropic(), model_id)
+    agent = VisionAgent(anthropic.Anthropic(), model_id, prompt_version=args.prompt)
     rows = load_manifest(split=args.split)
     if args.limit:
         rows = rows[: args.limit]
-    conn = store.connect(args.db)
+    db = args.db or (DB if args.prompt == "v1" else DB.with_name("baseline_v2.sqlite"))
+    conn = store.connect(db)
     run_id = f"{args.model}-{model_id}"
     summary = run(agent, rows, conn, run_id, settings.budget_usd_per_batch, args.workers)
     print(run_id, summary)
