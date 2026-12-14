@@ -11,3 +11,4 @@ __pycache__/
 data/*
 !data/.gitkeep
 !data/README.md
+!data/*.py
