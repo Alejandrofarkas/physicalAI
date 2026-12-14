@@ -12,7 +12,7 @@ class Settings:
     cheap_model: str | None
     strong_model: str | None
     escalation_threshold: float
-    budget_eur_per_batch: float
+    budget_usd_per_batch: float
 
 
 def _float(name: str, default: float) -> float:
@@ -26,5 +26,18 @@ def load_settings() -> Settings:
         cheap_model=os.environ.get("CHEAP_MODEL") or None,
         strong_model=os.environ.get("STRONG_MODEL") or None,
         escalation_threshold=_float("ESCALATION_THRESHOLD", 0.8),
-        budget_eur_per_batch=_float("BUDGET_EUR_PER_BATCH", 1.0),
+        budget_usd_per_batch=_float("BUDGET_USD_PER_BATCH", 5.0),
     )
+
+
+def load_dotenv(path: str = ".env") -> None:
+    """Minimal .env loader (no extra dependency). Existing environment variables win."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    key, _, value = line.partition("=")
+                    os.environ.setdefault(key.strip(), value.strip())
+    except FileNotFoundError:
+        pass

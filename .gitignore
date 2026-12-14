@@ -12,3 +12,4 @@ data/*
 !data/.gitkeep
 !data/README.md
 !data/*.py
+eval/results/

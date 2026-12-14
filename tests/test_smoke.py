@@ -14,13 +14,13 @@ def test_settings_defaults_without_env(monkeypatch):
         "CHEAP_MODEL",
         "STRONG_MODEL",
         "ESCALATION_THRESHOLD",
-        "BUDGET_EUR_PER_BATCH",
+        "BUDGET_USD_PER_BATCH",
     ):
         monkeypatch.delenv(name, raising=False)
     s = load_settings()
     assert s.anthropic_api_key is None
     assert s.escalation_threshold == 0.8
-    assert s.budget_eur_per_batch == 1.0
+    assert s.budget_usd_per_batch == 5.0
 
 
 def test_settings_read_env(monkeypatch):
