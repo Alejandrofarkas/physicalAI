@@ -11,7 +11,8 @@ class Settings:
     anthropic_api_key: str | None
     cheap_model: str | None
     strong_model: str | None
-    escalation_threshold: float
+    escalation_lo: float
+    escalation_hi: float
     budget_usd_per_batch: float
 
 
@@ -25,7 +26,8 @@ def load_settings() -> Settings:
         anthropic_api_key=os.environ.get("ANTHROPIC_API_KEY") or None,
         cheap_model=os.environ.get("CHEAP_MODEL") or None,
         strong_model=os.environ.get("STRONG_MODEL") or None,
-        escalation_threshold=_float("ESCALATION_THRESHOLD", 0.8),
+        escalation_lo=_float("ESCALATION_LO", 0.15),
+        escalation_hi=_float("ESCALATION_HI", 0.5),
         budget_usd_per_batch=_float("BUDGET_USD_PER_BATCH", 5.0),
     )
 
