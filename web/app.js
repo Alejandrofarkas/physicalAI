@@ -190,7 +190,7 @@
     if (state.mode === "live") {
       state.busy = true;
       try {
-        const res = await fetch(`/api/live/next?lo=${state.lo}&hi=${state.hi}`, { method: "POST" });
+        const res = await fetch(`api/live/next?lo=${state.lo}&hi=${state.hi}`, { method: "POST" });
         if (!res.ok) throw new Error((await res.json()).detail || res.status);
         const d = await res.json();
         state.pieces.push({ id: d.index, object: d.object, truth: d.label_true === "anomaly" ? "defective" : "normal",
@@ -216,10 +216,10 @@
   // ---------- arranque ----------
   async function load() {
     let cfg = { mode: "replay" };
-    try { const r = await fetch("/api/config"); if (r.ok) cfg = await r.json(); } catch (_) { /* servidor estático */ }
+    try { const r = await fetch("api/config"); if (r.ok) cfg = await r.json(); } catch (_) { /* servidor estático */ }
     state.mode = cfg.mode === "live" && cfg.live_ready ? "live" : "replay";
     let data;
-    try { const r = await fetch("/api/replay"); if (!r.ok) throw new Error(); data = await r.json(); }
+    try { const r = await fetch("api/replay"); if (!r.ok) throw new Error(); data = await r.json(); }
     catch (_) { data = await (await fetch("replay/replay.json")).json(); }
     state.data = data; state.lo = data.meta.lo; state.hi = data.meta.hi;
     const sc = data.pieces.map((p) => p.strong.cost); state.avgStrongCost = sc.reduce((a, b) => a + b, 0) / sc.length;
