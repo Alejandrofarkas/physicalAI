@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import random
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -50,6 +51,7 @@ def main() -> None:
     ap.add_argument("--hi", type=float, default=st.escalation_hi)
     ap.add_argument("--budget", type=float, default=st.budget_usd_per_batch, help="USD per batch")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--seed", type=int, default=7, help="seed for shuffling the image order")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--db", type=Path, default=ROUTER_DB)
     args = ap.parse_args()
@@ -69,6 +71,7 @@ def main() -> None:
         verifier = VerifierAgent(client, st.strong_model, prompt_version="v2")
 
     rows = load_manifest(MANIFEST, args.split)
+    random.Random(args.seed).shuffle(rows)  # a low budget must not skip whole objects
     if args.limit:
         rows = rows[: args.limit]
     pipeline = Pipeline(vision, verifier, cfg, Budget(cfg.budget_usd), RAW)
